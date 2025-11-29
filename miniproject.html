@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE ONLINE BOOK STORE | Online Bookstore</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* Custom Styles for Aesthetics and Responsiveness */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f5f1; /* Light parchment background */
+        }
+        .book-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(21, 169, 238, 0.2); /* Accent color shadow */
+        }
+        .add-to-cart-btn {
+            transition: background-color 0.3s;
+        }
+        .cart-modal {
+            max-height: 80vh;
+        }
+        .cart-content {
+            max-height: calc(80vh - 150px);
+            overflow-y: auto;
+        }
+        /* Hide scrollbar for aesthetics */
+        .cart-content::-webkit-scrollbar {
+            display: none;
+        }
+        .cart-content {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Toast Notification (Message Box) -->
+    <div id="toast-notification" class="fixed top-5 right-5 z-50 p-4 bg-green-500 text-white rounded-lg shadow-xl transition-opacity duration-300 opacity-0 transform translate-y-2 hidden">
+        <i class="fas fa-check-circle mr-2"></i>
+        <span></span>
+    </div>
+
+    <!-- Header & Navigation -->
+    <header class="bg-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#" class="text-3xl font-bold text-amber-700">
+                <i class="fas fa-book-open mr-2"></i>THE BOOK STORE
+            </a>
+            <nav class="hidden md:flex space-x-6 text-lg font-medium">
+                <a href="#store" class="text-gray-600 hover:text-amber-700 transition">Store</a>
+                <a href="#about" class="text-gray-600 hover:text-amber-700 transition">About</a>
+                <a href="#contact" class="text-gray-600 hover:text-amber-700 transition">Contact</a>
+            </nav>
+            <button id="cart-button" class="relative p-2 bg-amber-600 text-white rounded-full hover:bg-amber-700 transition focus:outline-none">
+                <i class="fas fa-shopping-cart text-xl"></i>
+                <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-amber-50 py-20 border-b border-amber-100">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-5xl md:text-6xl font-extrabold text-gray-900 mb-4">
+                Welcome to our e-commercial site
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+                Collection of all three semester books at one place.
+            </p>
+            <a href="#store" class="inline-block px-8 py-3 bg-amber-600 text-white text-lg font-semibold rounded-full shadow-lg hover:bg-amber-700 transition transform hover:scale-105">
+                Browse Collection
+            </a>
+        </div>
+    </section>
+
+    <!-- Main Store Content -->
+    <main id="store" class="container mx-auto px-4 py-12">
+        <h2 class="text-4xl font-bold text-gray-900 mb-8 border-b-2 border-amber-600 pb-2">Our Collection</h2>
+
+        <!-- Search and Filter Bar -->
+        <div class="mb-8 flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+            <input type="text" id="search-input" placeholder="Search by Title or Author..." class="flex-grow p-3 border-2 border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500 transition shadow-sm">
+            <select id="category-filter" class="p-3 border-2 border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500 transition shadow-sm bg-white">
+                <option value="all">All Categories</option>
+                <option value="cs">Computer Science</option>
+                <option value="mgmt">Management</option>
+                <option value="math">Mathematics</option>
+                <option value="fiction">Fiction</option>
+            </select>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+            <!-- Books will be injected here by JavaScript -->
+        </div>
+    </main>
+
+    <!-- Cart Modal -->
+    <div id="cart-modal-container" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-50 hidden items-center justify-center transition-opacity duration-300">
+        <div class="cart-modal bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 p-6 transform transition-transform duration-300 scale-95 opacity-0">
+            <div class="flex justify-between items-center border-b pb-4 mb-4">
+                <h3 class="text-2xl font-bold text-gray-900">Your Shopping Cart</h3>
+                <button id="close-cart-modal" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+
+            <div id="cart-content" class="cart-content space-y-4 pr-2">
+                <!-- Cart items will be injected here -->
+            </div>
+
+            <div id="empty-cart-message" class="text-center py-10 text-gray-500 text-lg hidden">
+                <i class="fas fa-box-open text-4xl mb-4"></i>
+                <p>Your cart is empty.</p>
+            </div>
+
+            <div class="border-t pt-4 mt-4">
+                <div class="flex justify-between items-center text-xl font-bold mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total-price" class="text-amber-700">₹0.00</span>
+                </div>
+                <button id="checkout-button" class="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition disabled:opacity-50" disabled>
+                    Proceed to Checkout (Simulated)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="py-16 bg-amber-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-gray-900 mb-6 text-center border-b-2 border-amber-600 inline-block mx-auto pb-2">About Us</h2>
+            <div class="max-w-4xl mx-auto text-center mt-8">
+                <p class="text-lg text-gray-700 mb-4">
+                    The Book Nook project was developed as a mini-project for the 3rd Semester AKTU curriculum, demonstrating proficiency in front-end web development using foundational technologies: HTML, CSS, and JavaScript.
+                </p>
+                <p class="text-lg text-gray-700">
+                    Our goal was to create a functional, aesthetically pleasing, and fully responsive e-commerce interface, highlighting key skills in DOM manipulation, event handling, and state persistence with LocalStorage.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16">
+        <div class="container mx-auto px-4 max-w-xl">
+            <h2 class="text-4xl font-bold text-gray-900 mb-6 text-center border-b-2 border-amber-600 inline-block mx-auto pb-2">Get in Touch</h2>
+            <form id="contact-form" class="bg-white p-8 rounded-xl shadow-lg mt-8">
+                <div class="mb-4">
+                    <label for="name" class="block text-gray-700 font-medium mb-2">Name</label>
+                    <input type="text" id="name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500" required>
+                </div>
+                <div class="mb-4">
+                    <label for="email" class="block text-gray-700 font-medium mb-2">Email</label>
+                    <input type="email" id="email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500" required>
+                </div>
+                <div class="mb-6">
+                    <label for="message" class="block text-gray-700 font-medium mb-2">Message</label>
+                    <textarea id="message" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500" required></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 bg-amber-600 text-white font-semibold rounded-lg hover:bg-amber-700 transition shadow-md">
+                    Send Message
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 The Book Nook. AKTU Mini Project (3rd Sem).</p>
+            <div class="flex justify-center space-x-6 mt-4">
+                <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Data Structure for Books
+        const books = [
+            { id: 1, title: 'Data Structures using C', author: 'Vansh sharma', price: 450, category: 'cs', cover: 'https://technicalpublications.in/cdn/shop/products/9789333223911.jpg?v=1656936377' },
+            { id: 2, title: 'Discrete Mathematics', author: 'K.S pandey', price: 320, category: 'math', cover: 'https://booksandyou.in/cdn/shop/files/TheMathBook_1.webp?v=1732795361' },
+            { id: 3, title: 'MATHS-IV', author: 'Tarun pandey', price: 680, category: 'mgmt', cover: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhtWlL4sykjerZZEqznbzNoj0zGz-oaGgjBg&s' },
+            { id: 4, title: 'PYTHON', author: 'Virat dagar', price: 250, category: 'fiction', cover: 'https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSVg044PZEEpQ2I8O-v0LrnsnCsnJ6jjqSSh56eyiRGLBIn8XiytKm_bCstuXdNgJe4OX9ZfXoVjcsHV5YHiJZyMli3dKpTMaU93Qi04IKdH1Z6Q11A4x1k1g&usqp=CAc' },
+            { id: 5, title: 'COA', author: 'Suraj yadav', price: 890, category: 'cs', cover: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQeI5LqL5T6EhJki5L0mRcj9oaTLsWocpeikw&s' },
+            { id: 6, title: 'DSTL', author: 'Hemant gulati', price: 550, category: 'math', cover: 'data:image/jpeg;base64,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' },
+            { id: 7, title: 'HTML', author: 'M.S yadav', price: 720, category: 'mgmt', cover: 'https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcT3ia8FUD43nDrE6kaNtKqxIrEuI5CId4A8Abb9NO4B32coqg41hC-G0rJMv85EA-X84UXJpBKS8wq3ALJh9f549oePR6jRvU7ycUGPQ6kF&usqp=CAc' },
+            { id: 8, title: 'CSS', author: 'DR Gulati', price: 199, category: 'fiction', cover: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQz3XzqMBoTpkTSzJnWG95C3L7-9BHOGzxptQ&s' },
+            { id: 9, title: 'JavaScript Basics', author: 'Kapil sharma', price: 399, category: 'cs', cover: 'https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSd4TvnwqvTOKJZA1UexadjpP1UIYnuD6jEKAyEy-_uTPSCFroZFy7iz-G1sYXwhS2yuwmthaWUu6xYl1IQne3hgtNTo3BxtLmscp7otHfTJbtdjim1vJTT&usqp=CAc' },
+            { id: 10, title: 'CHEMISTRY', author: 'S.R bairagi', price: 600, category: 'math', cover: 'https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQz5FhmFa-sPNC5pT9nepIN8Qe7YK_-ShlAx727o_qSHrrmiMnHTMFupiBFTdF-0rJbWCrZ4KgT0r5_tJm0plcQ82rHxjOFc1KHOuJC2zkljHrylEiomAp_snWp&usqp=CAc' },
+            { id: 11, title: 'PHYSICS', author: 'B.L saxena', price: 750, category: 'mgmt', cover: 'https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQnzeoXdrq2RU9ntoYp2CftSO_sob0ivSh0hFUdk_KiKeWw-GPUW2xDVIJ7PZn-j3eTTvAVb6CB2nFa8xRlCk7XvRSJdFQYFnwiAPeHVJohgweyx33To2MVf3yHXJ1S9-dg2BFjeg&usqp=CAc' },
+            { id: 12, title: 'ELECTRONICS', author: 'N.S chaudhary', price: 299, category: 'fiction', cover: 'https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSbPkmdRR4OmGYWUAEi8Hh4GpV9cBqZxmLqoY7EbdYp3BZOL3PnHJ9rCTy4fr2s_R3ACByvfMx7wrUE5O8WdlpzAhVACd1KVOVSbRZD3JevHc96E1Ox5pbBS6QQOg&usqp=CAc' },
+        ];
+
+        // Global State
+        let cart = JSON.parse(localStorage.getItem('bookNookCart')) || [];
+
+        // DOM Elements
+        const productGrid = document.getElementById('product-grid');
+        const cartCount = document.getElementById('cart-count');
+        const cartButton = document.getElementById('cart-button');
+        const cartModalContainer = document.getElementById('cart-modal-container');
+        const closeCartModalButton = document.getElementById('close-cart-modal');
+        const cartContent = document.getElementById('cart-content');
+        const cartTotalPrice = document.getElementById('cart-total-price');
+        const emptyCartMessage = document.getElementById('empty-cart-message');
+        const checkoutButton = document.getElementById('checkout-button');
+        const searchInput = document.getElementById('search-input');
+        const categoryFilter = document.getElementById('category-filter');
+        const toastNotification = document.getElementById('toast-notification');
+
+        // Utility Functions
+        const formatPrice = (price) => `₹${price.toFixed(2)}`;
+
+        const saveCart = () => {
+            localStorage.setItem('bookNookCart', JSON.stringify(cart));
+            updateCartCount();
+            renderCart();
+        };
+
+        const showToast = (message) => {
+            const span = toastNotification.querySelector('span');
+            span.textContent = message;
+            toastNotification.classList.remove('hidden', 'opacity-0', 'translate-y-2', 'bg-red-500');
+            toastNotification.classList.add('opacity-100', 'translate-y-0', 'bg-green-500');
+
+            setTimeout(() => {
+                toastNotification.classList.remove('opacity-100', 'translate-y-0');
+                toastNotification.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => {
+                    toastNotification.classList.add('hidden');
+                }, 300); // Wait for transition to finish
+            }, 3000);
+        };
+
+        // Cart Logic
+
+        const updateCartCount = () => {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+        };
+
+        const addToCart = (bookId) => {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            const existingItem = cart.find(item => item.id === bookId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...book, quantity: 1 });
+            }
+
+            saveCart();
+            showToast(`${book.title} added to cart!`);
+        };
+
+        const updateCartItemQuantity = (itemId, change) => {
+            const item = cart.find(i => i.id === itemId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.id !== itemId);
+                }
+                saveCart();
+            }
+        };
+
+        const calculateCartTotal = () => {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            return total;
+        };
+
+        const renderCart = () => {
+            cartContent.innerHTML = ''; // Clear previous content
+            const total = calculateCartTotal();
+            cartTotalPrice.textContent = formatPrice(total);
+
+            if (cart.length === 0) {
+                emptyCartMessage.classList.remove('hidden');
+                checkoutButton.disabled = true;
+                return;
+            } else {
+                emptyCartMessage.classList.add('hidden');
+                checkoutButton.disabled = false;
+            }
+
+            cart.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'flex items-center space-x-4 p-3 bg-gray-50 rounded-lg shadow-sm';
+                itemElement.innerHTML = `
+                    <img src="${item.cover}" alt="${item.title}" class="w-16 h-20 object-cover rounded-md">
+                    <div class="flex-grow">
+                        <h4 class="font-semibold text-gray-900">${item.title}</h4>
+                        <p class="text-sm text-gray-500">${item.author}</p>
+                        <p class="font-bold text-amber-700">${formatPrice(item.price)}</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button class="quantity-btn p-1 bg-amber-100 text-amber-700 rounded-full hover:bg-amber-200" data-id="${item.id}" data-change="-1">
+                            <i class="fas fa-minus text-xs"></i>
+                        </button>
+                        <span class="font-medium w-6 text-center">${item.quantity}</span>
+                        <button class="quantity-btn p-1 bg-amber-100 text-amber-700 rounded-full hover:bg-amber-200" data-id="${item.id}" data-change="1">
+                            <i class="fas fa-plus text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                cartContent.appendChild(itemElement);
+            });
+
+            // Attach event listeners to new quantity buttons
+            cartContent.querySelectorAll('.quantity-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = parseInt(e.currentTarget.dataset.id);
+                    const change = parseInt(e.currentTarget.dataset.change);
+                    updateCartItemQuantity(id, change);
+                });
+            });
+        };
+
+        // Product Rendering and Filtering
+
+        const renderProducts = (filteredBooks) => {
+            productGrid.innerHTML = ''; // Clear previous products
+
+            if (filteredBooks.length === 0) {
+                productGrid.innerHTML = '<p class="text-xl text-gray-500 col-span-full text-center py-10">No books found matching your criteria.</p>';
+                return;
+            }
+
+            filteredBooks.forEach(book => {
+                const card = document.createElement('div');
+                card.className = 'book-card bg-white p-6 rounded-xl shadow-lg border border-gray-100 flex flex-col items-center text-center';
+                card.innerHTML = `
+                    <div class="w-36 h-48 mb-4 overflow-hidden rounded-lg shadow-md">
+                        <img src="${book.cover}" alt="${book.title}" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-1">${book.title}</h3>
+                    <p class="text-sm text-gray-500 mb-3">by ${book.author}</p>
+                    <p class="text-2xl font-bold text-amber-700 mb-4">${formatPrice(book.price)}</p>
+                    <button data-id="${book.id}" class="add-to-cart-btn mt-auto w-full py-2 px-4 bg-amber-600 text-white rounded-lg hover:bg-amber-700 font-medium">
+                        <i class="fas fa-cart-plus mr-2"></i>Add to Cart
+                    </button>
+                `;
+                productGrid.appendChild(card);
+            });
+
+            // Attach event listeners to new "Add to Cart" buttons
+            productGrid.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = parseInt(e.currentTarget.dataset.id);
+                    addToCart(id);
+                });
+            });
+        };
+
+        const filterProducts = () => {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedCategory = categoryFilter.value;
+
+            const filtered = books.filter(book => {
+                const matchesSearch = book.title.toLowerCase().includes(searchTerm) || book.author.toLowerCase().includes(searchTerm);
+                const matchesCategory = selectedCategory === 'all' || book.category === selectedCategory;
+                return matchesSearch && matchesCategory;
+            });
+
+            renderProducts(filtered);
+        };
+
+        // Event Listeners
+
+        // Search and Filter Events
+        searchInput.addEventListener('input', filterProducts);
+        categoryFilter.addEventListener('change', filterProducts);
+
+        // Cart Modal Events
+        cartButton.addEventListener('click', () => {
+            renderCart(); // Render cart every time it's opened
+            cartModalContainer.classList.remove('hidden');
+            cartModalContainer.classList.add('flex', 'opacity-100');
+            setTimeout(() => {
+                document.querySelector('.cart-modal').classList.remove('scale-95', 'opacity-0');
+                document.querySelector('.cart-modal').classList.add('scale-100', 'opacity-100');
+            }, 10);
+        });
+
+        const hideCartModal = () => {
+            document.querySelector('.cart-modal').classList.remove('scale-100', 'opacity-100');
+            document.querySelector('.cart-modal').classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                cartModalContainer.classList.remove('flex', 'opacity-100');
+                cartModalContainer.classList.add('hidden');
+            }, 300); // Match transition duration
+        };
+
+        closeCartModalButton.addEventListener('click', hideCartModal);
+
+        cartModalContainer.addEventListener('click', (e) => {
+            // Close if user clicks outside the modal content
+            if (e.target === cartModalContainer) {
+                hideCartModal();
+            }
+        });
+
+        checkoutButton.addEventListener('click', () => {
+            if (cart.length > 0) {
+                showToast('Checkout simulated! Thank you for your order.');
+                cart = []; // Empty the cart
+                saveCart();
+                hideCartModal();
+            }
+        });
+
+        // Contact Form Submission (Simulated)
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            // In a real app, this data would be sent to a backend server.
+            console.log('Form Submitted:', { name, email, message: document.getElementById('message').value });
+            showToast(`Thank you, ${name}! We received your message.`);
+            e.target.reset(); // Clear the form
+        });
+
+
+        // Initial Load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts(books);
+            updateCartCount();
+        });
+
+    </script>
+</body>
+</html>
